@@ -320,6 +320,23 @@ class BgUtilScriptDenoPTP(BgUtilScriptPTPBase):
         process_env['FORCE_COLOR'] = 'false'
         return process_env
 
+    # FORK-PATCH(custom): always report unavailable, so yt-dlp skips straight to
+    # bgutil:script-node instead of burning the 20s _GETPOT_TIMEOUT here.
+    # On our networks (seen behind a fake-ip transparent proxy), cold POT generation
+    # fails under Deno >= 2.7.12: the server's axios/node:https requests close the
+    # connection after each response, a trailing undecryptable TLS record arrives, and
+    # Deno's TLSWrap drops the already-decrypted response and raises
+    # ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE ("cannot decrypt peer's message").
+    # Node is unaffected. DENO_CONDITIONS=react-native avoids it but silently bypasses
+    # the per-request -p proxy, so it is not usable.
+    # Revert only after a cold run (HOME=$(mktemp -d)) of this provider's deno command
+    # WITH -p succeeds on the affected network; a clean network or CI passes regardless.
+    def is_available(self) -> bool:
+        self.logger.debug(
+            'Disabled by fork patch (Deno TLS failure on cold POT generation); '
+            'use bgutil:http or bgutil:script-node', once=True)
+        return False
+
 
 __all__ = [
     BgUtilScriptNodePTP.__name__,
