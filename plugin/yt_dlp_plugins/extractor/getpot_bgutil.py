@@ -39,7 +39,10 @@ class BgUtilPTPBase(PoTokenProvider, abc.ABC):
         PoTokenContext.PLAYER,
         PoTokenContext.SUBS,
     )
-    _GETPOT_TIMEOUT = 20.0
+    # FORK-PATCH(custom): upstream uses 20.0, which cuts off valid cold runs through our
+    # proxy: script-node measured 16.8-20.1s (2 of 4 attempts killed at 20s) and the HTTP
+    # server 11.9-12.5s. Applies to both the HTTP /get_pot request and the script subprocess.
+    _GETPOT_TIMEOUT = 60.0
 
     def _info_and_raise(self, msg, raise_from=None):
         self.logger.info(msg)

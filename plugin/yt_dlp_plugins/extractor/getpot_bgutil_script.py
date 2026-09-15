@@ -320,17 +320,21 @@ class BgUtilScriptDenoPTP(BgUtilScriptPTPBase):
         process_env['FORCE_COLOR'] = 'false'
         return process_env
 
-    # FORK-PATCH(custom): always report unavailable, so yt-dlp skips straight to
-    # bgutil:script-node instead of burning the 20s _GETPOT_TIMEOUT here.
-    # On our networks (seen behind a fake-ip transparent proxy), cold POT generation
-    # fails under Deno >= 2.7.12: the server's axios/node:https requests close the
-    # connection after each response, a trailing undecryptable TLS record arrives, and
+    # FORK-PATCH(custom): always report unavailable. The director only tries providers whose
+    # is_available() is True (unavailable ones are still listed), so the fallback goes
+    # bgutil:http -> bgutil:script-node without waiting out _GETPOT_TIMEOUT here.
+    # Why: on our networks (seen behind a fake-ip transparent proxy) cold POT generation under
+    # Deno fails. The server's axios/node:https requests close the connection after each
+    # response, an undecryptable 19-byte TLS record arrives in place of close_notify, and
     # Deno's TLSWrap drops the already-decrypted response and raises
-    # ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE ("cannot decrypt peer's message").
-    # Node is unaffected. DENO_CONDITIONS=react-native avoids it but silently bypasses
-    # the per-request -p proxy, so it is not usable.
-    # Revert only after a cold run (HOME=$(mktemp -d)) of this provider's deno command
-    # WITH -p succeeds on the affected network; a clean network or CI passes regardless.
+    # ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE. Observed on Deno 2.9.6 (2.7.1 OK; per Deno source
+    # the code path exists since 2.7.12). Node is unaffected. DENO_CONDITIONS=react-native
+    # avoids it but bypasses the -p proxy used on proxied attempts. yt-dlp's EJS still uses
+    # deno, so do not uninstall it.
+    # Revert only when this provider's own logged deno command, plus --bypass-cache and -p,
+    # succeeds 5 times in a row on the affected network with the deployed Deno (a clean
+    # network or CI passes regardless). After upstream merges, make sure this class has no
+    # second is_available() (ruff F811): the last definition silently wins.
     def is_available(self) -> bool:
         self.logger.debug(
             'Disabled by fork patch (Deno TLS failure on cold POT generation); '
