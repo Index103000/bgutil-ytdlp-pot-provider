@@ -3,6 +3,7 @@ import { VERSION } from "./utils.ts";
 import { Command } from "commander";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Follow XDG Base Directory Specification: https://specifications.freedesktop.org/basedir-spec/latest/
 let cachedir;
@@ -18,7 +19,7 @@ if (XDG_CACHE_HOME !== undefined) {
     );
 } else {
     // fall back to a known path if environment variables are not found
-    cachedir = path.resolve(import.meta.dirname, "..");
+    cachedir = fileURLToPath(new URL("../", import.meta.url));
 }
 if (!fs.existsSync(cachedir)) {
     fs.mkdir(cachedir, { recursive: true }, (err) => {
