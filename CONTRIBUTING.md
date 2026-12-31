@@ -1,3 +1,12 @@
+## Release checklist
+
+1. Work on `develop`. Keep `custom` unchanged, including during migration of older nodes.
+2. Test the intended commit in isolation. Check that the Python plugin loads, the HTTP server reports the matching version, and rollback to the previous local build works without access to the remote repository.
+3. Review the commits between `release` and the tested commit. Advance `release` only when that exact revision is approved for automatic updates. Nodes that follow it can pick up the change on their next scheduled check.
+4. Verify the published commit and the running version on a test node. Keep the previous local build available for rollback.
+
+The [branch policy](README.md#branches-for-this-fork) applies to this fork. The development setup below is for local work.
+
 ### Installation
 
 This script will automatically copy the current working directory's plugin to one of the default yt-dlp plugin directory at `~/yt-dlp-plugins`. It will also install dependencies for the server/script and transpile as needed. Use it as a reference for manual installation.

@@ -1,5 +1,13 @@
 # BgUtils POT Provider
 
+## Branches for this fork
+
+Use [develop](https://github.com/Index103000/bgutil-ytdlp-pot-provider/tree/develop) for changes and testing. Publish a verified commit by advancing [release](https://github.com/Index103000/bgutil-ytdlp-pot-provider/tree/release). Download nodes configured to follow that branch build the Python plugin and HTTP server from the same commit. A Git tag or GitHub Release asset is unnecessary.
+
+The old `custom` branch is frozen. Existing nodes that still track it need an updated plugin configuration before they can follow `release`. See [Contributing](CONTRIBUTING.md#release-checklist) for the checks before publishing.
+
+## Upstream project
+
 > [!CAUTION]
 > Providing a PO token does not guarantee bypassing 403 errors or bot checks, but it _may_ help your traffic seem more legitimate.
 
@@ -33,7 +41,7 @@ The provider comes in two parts:
 
 There are two options for the provider, an always running POT generation HTTP server, and a POT generation script invoked when needed. The HTTP server option is simpler, faster, and comes with a prebuilt Docker image. **You only need to choose one option.**
 
-You need to first install the repository unless you are using the Docker image for the HTTP server:
+The following manual installation example uses an upstream version tag. For this fork, use the [branch policy above](#branches-for-this-fork).
 
 ```shell
 # Replace 2.0.2 with the latest version or the one that matches the plugin
