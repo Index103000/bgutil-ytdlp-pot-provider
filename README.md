@@ -27,7 +27,7 @@ The provider comes in two parts:
 1. yt-dlp `2025.05.22` or above.
 
 2. If using Docker image for option (a) for the provider, the Docker runtime is required.  
-   Otherwise, Node.js (>= 20) or Deno (>= 2.0.0) is required. You will also need git to clone the repository.
+   Otherwise, Node.js (>= 22) or Deno (>= 2.0.0) is required. You will also need git to clone the repository.
 
 ### 1. Set up the provider
 
@@ -36,8 +36,8 @@ There are two options for the provider, an always running POT generation HTTP se
 You need to first install the repository unless you are using the Docker image for the HTTP server:
 
 ```shell
-# Replace 2.0.0 with the latest version or the one that matches the plugin
-git clone --single-branch --branch 2.0.0 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git
+# Replace 2.0.2 with the latest version or the one that matches the plugin
+git clone --single-branch --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git
 cd bgutil-ytdlp-pot-provider/server/
 # If you are using Node:
 npm ci
@@ -62,7 +62,7 @@ docker run --name bgutil-provider -d --init \
 > [!WARNING]
 > Omitting `127.0.0.1` from the port mapping publishes the server on all host interfaces by default. This may allow untrusted local or external clients to access the unauthenticated server, generate tokens, consume system and network resources and potentially perform RCE.
 
-Our Docker image comes in two flavors: Node.js or Deno. The `:latest` tag defaults to Node.js, but you can specify an alternate version/flavor like so: `brainicism/bgutil-ytdlp-pot-provider:2.0.0-deno`. The `:node` tag also points to the latest Node.js image, and `:deno` points to the latest Deno image.
+Our Docker image comes in two flavors: Node.js or Deno. The `:latest` tag defaults to Node.js, but you can specify an alternate version/flavor like so: `brainicism/bgutil-ytdlp-pot-provider:2.0.2-deno`. The `:node` tag also points to the latest Node.js image, and `:deno` points to the latest Deno image.
 
 > [!IMPORTANT]
 > Note that the docker container's network is isolated from your local network by default. If you are using a local proxy server, it will not be accessible from within the container unless you pass `--net=host` as well.
@@ -147,8 +147,25 @@ If both methods are available for use, the option (a) HTTP server method will be
 To check if the plugin was installed correctly, you should see the `bgutil` providers in yt-dlp's verbose output: `yt-dlp -v YOUTUBE_URL`.
 
 ```
-[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.0 (external), bgutil:script-node-2.0.0 (external), bgutil:script-deno-2.0.0 (external, unavailable)
+[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
 ```
+
+This only confirms that yt-dlp loaded the plugin. To confirm that a PO Token was actually requested and generated, also look for a line like one of these in the same output:
+
+```
+[youtube] [pot:bgutil:http] Generating a gvs PO Token for web client via bgutil HTTP server
+[youtube] [pot:bgutil:script-node] Generating a gvs PO Token for web client via bgutil script
+```
+
+(the context and client may differ, e.g. `player` instead of `gvs`, or `tv` instead of `web`).
+
+If the providers are listed but no `Generating a ... PO Token` line ever appears, the PO Token flow was never triggered. This usually means the selected player clients failed earlier (e.g. with `LOGIN_REQUIRED`) before reaching a step that needs a PO Token, so the provider itself is not the problem. Try a different set of player clients, for example:
+
+```shell
+--extractor-args "youtube:player-client=mweb,tv,web_safari"
+```
+
+Also note that a PO Token does not bypass IP-based login restrictions. If you still get "Sign in to confirm you're not a bot" after a token was generated (common on datacenter IPs), you additionally need to pass cookies; see #37.
 
 ### FAQ
 
